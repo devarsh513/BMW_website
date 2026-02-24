@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BMW Models – Sedans, SAVs, Electric. Filter and compare all models in one place.">
+  <title>Models | BMW India</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="index.html"><span class="brand-bmw">BMW</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+            <li class="nav-item"><a class="nav-link active" href="models.html">Models</a></li>
+            <li class="nav-item"><a class="nav-link" href="innovation.html">Innovation</a></li>
+            <li class="nav-item"><a class="nav-link" href="heritage.html">Heritage</a></li>
+            <li class="nav-item"><a class="nav-link" href="m-performance.html">M</a></li>
+            <li class="nav-item"><a class="nav-link" href="3d-showcase.html">3D</a></li>
+            <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+          </ul>
+          <div class="nav-cta ms-lg-4">
+            <a href="#test-drive" class="btn btn-outline-light btn-sm">Book Test Drive</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Page title and filters – one place to see and filter all models -->
+    <section class="page-hero page-hero-models">
+      <div class="container">
+        <h1 class="page-title">Our Models</h1>
+        <p class="page-lead">Filter by type. Click a model for details. One page, clear hierarchy.</p>
+      </div>
+    </section>
+
+    <!-- Filters – clear, accessible, no nesting -->
+    <section class="section section-filters" aria-label="Filter models">
+      <div class="container">
+        <div class="filter-group">
+          <span class="filter-label">Category</span>
+          <div class="filter-buttons" role="group" aria-label="Model category filter">
+            <button type="button" class="btn filter-btn active" data-filter="all">All</button>
+            <button type="button" class="btn filter-btn" data-filter="Sedan">Sedan</button>
+            <button type="button" class="btn filter-btn" data-filter="SUV">SUV</button>
+            <button type="button" class="btn filter-btn" data-filter="Electric">Electric</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic model cards from JSON -->
+    <section class="section section-models-list" aria-label="Model list">
+      <div class="container">
+        <div id="models-grid" class="row g-4">
+          <!-- Filled by main.js from data/models.json -->
+        </div>
+        <p id="models-empty" class="text-center text-secondary py-5 d-none">No models match the selected filter.</p>
+      </div>
+    </section>
+
+    <!-- Test Drive CTA – strong visibility -->
+    <section id="test-drive" class="section section-cta section-cta-test-drive">
+      <div class="container text-center">
+        <h2 class="section-title text-white">Ready to Drive?</h2>
+        <p class="section-lead text-white-50">Book a test drive at your nearest BMW dealer.</p>
+        <a href="#" class="btn btn-light btn-lg" id="cta-test-drive-btn">Book Test Drive</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row py-5">
+        <div class="col-md-4 mb-4 mb-md-0">
+          <span class="brand-bmw text-white">BMW</span>
+          <p class="footer-tagline mt-2">Sheer Driving Pleasure.</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <h3 class="footer-heading">Explore</h3>
+          <ul class="footer-links list-unstyled">
+            <li><a href="models.html">Models</a></li>
+            <li><a href="innovation.html">Innovation</a></li>
+            <li><a href="#test-drive">Test Drive</a></li>
+          </ul>
+        </div>
+        <div class="col-md-2 col-6">
+          <h3 class="footer-heading">Legal</h3>
+          <ul class="footer-links list-unstyled">
+            <li><a href="#">Imprint</a></li>
+            <li><a href="#">Privacy</a></li>
+            <li><a href="#">Cookies</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4 text-md-end mt-4 mt-md-0">
+          <p class="footer-copy small text-secondary">&copy; BMW AG. Redesign case study.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Models page: load JSON, render grid, apply filters
+    (function() {
+      var grid = document.getElementById('models-grid');
+      var emptyState = document.getElementById('models-empty');
+      var filterBtns = document.querySelectorAll('.filter-btn');
+      var params = new URLSearchParams(window.location.search);
+      var currentFilter = params.get('filter') || 'all';
+      var allModels = [];
+
+      // Sync active state of filter buttons with currentFilter
+      function setActiveFilter(value) {
+        currentFilter = value;
+        filterBtns.forEach(function(b) {
+          b.classList.toggle('active', (b.getAttribute('data-filter') || 'all') === value);
+        });
+      }
+
+      function renderCards(models) {
+        if (!grid) return;
+        grid.innerHTML = '';
+        models.forEach(function(m) {
+          var col = document.createElement('div');
+          col.className = 'col-sm-6 col-lg-4 model-col';
+          col.setAttribute('data-category', m.category || '');
+          col.innerHTML =
+            '<a href="model-details.html?id=' + encodeURIComponent(m.id) + '" class="card model-card h-100 border-0 shadow-sm">' +
+            '  <div class="card-img-wrap">' +
+            '    <img src="' + (m.image_url || 'https://picsum.photos/800/500') + '" alt="' + (m.model_name || '') + '" class="card-img-top" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'https://picsum.photos/800/500\'">' +
+            '    <span class="card-badge">' + (m.category || '') + '</span>' +
+            '  </div>' +
+            '  <div class="card-body">' +
+            '    <h2 class="card-title h5">' + (m.model_name || '') + '</h2>' +
+            '    <p class="card-text text-secondary">' + (m.short_description || '') + '</p>' +
+            '    <p class="card-price">' + (m.price_range || '') + '</p>' +
+            '    <span class="link-arrow">View details</span>' +
+            '  </div>' +
+            '</a>';
+          grid.appendChild(col);
+        });
+        emptyState.classList.toggle('d-none', models.length > 0);
+      }
+
+      function applyFilter() {
+        var list = currentFilter === 'all' ? allModels : allModels.filter(function(m) { return m.category === currentFilter; });
+        renderCards(list);
+      }
+
+      filterBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          setActiveFilter(this.getAttribute('data-filter') || 'all');
+          applyFilter();
+        });
+      });
+
+      // Apply initial filter from URL (e.g. models.html?filter=Electric)
+      if (currentFilter !== 'all') setActiveFilter(currentFilter);
+
+      fetch('data/models.json')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          allModels = data.models || [];
+          applyFilter();
+        })
+        .catch(function() {
+          if (grid) grid.innerHTML = '<div class="col-12 text-center text-secondary py-5">Load models by running a local server from the project folder: <code>npx serve .</code> then open the URL in your browser.</div>';
+          emptyState.classList.remove('d-none');
+        });
+    })();
+  </script>
+</body>
+</html>
